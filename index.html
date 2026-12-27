@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Noon &amp; Moon</title>
+    <link rel="icon" href="data:," />
+    <script>
+      const root = document.documentElement.dataset, pointer = (kind) => matchMedia(`(any-pointer: ${kind})`).matches;
+      // The game needs a keyboard and a mouse. Phones and tablets get a picture and a line of text (src/style.css), and load nothing else;
+      // a tablet with a mouse or a trackpad gets the game. Phones that come with a pen claim to have a mouse, so Android's are known by name.
+      if (/Android.*Mobile/.test(navigator.userAgent) || (pointer('coarse') && !pointer('fine'))) root.touch = '';
+      else {
+        // Which island: the one in the address, or the first. Its file starts loading before the game does; src/main.ts reads the rest.
+        root.level = new URLSearchParams(location.search).get('level') ?? 'island';
+        root.mist = 'on'; // until the island is there
+        if (sessionStorage.getItem('sailed')) { root.sailed = ''; sessionStorage.removeItem('sailed'); }
+        document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: '', href: `./${root.level}.bin` }));
+      }
+    </script>
+    <script type="module" crossorigin src="./assets/index-s8TzDo6V.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BibRSpuw.css">
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="mist"></div>
+    <div id="embers" role="img" aria-label="Embers"></div>
+    <p id="hint" class="loading" role="status"><span>Loading <i>0%</i></span></p>
+    <p id="touch"><span>Noon &amp; Moon needs a keyboard and a mouse.</span><span>Open it on a computer.</span></p>
+    <output id="stats" hidden></output>
+    <p id="fail" hidden></p>
+  </body>
+</html>
